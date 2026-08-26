@@ -18,10 +18,10 @@
 
     <div class="bg-zinc-900/95 border border-zinc-800 backdrop-blur-md rounded-3xl shadow-2xl w-full max-w-md p-6 my-6 text-slate-200">
         
-        <!-- Foto Unit Ofero dengan Background Abu-Abu Terang -->
-        <div class="mb-5 rounded-2xl overflow-hidden shadow-lg border border-zinc-700 bg-slate-200 p-2">
+        <!-- Foto Unit Ofero: Disesuaikan menyesuaikan lebar kotak -->
+        <div class="mb-5 rounded-2xl overflow-hidden shadow-lg border border-zinc-700 bg-slate-200 p-0">
             <!-- Ganti 'ofero-unit.png' dengan nama file gambar yang Anda upload ke GitHub -->
-            <img src="ofero-unit.png" alt="Unit Ofero" class="w-full h-40 object-contain rounded-xl hover:scale-105 transition duration-500">
+            <img src="ofero-unit.png" alt="Unit Ofero" class="w-full h-auto object-cover rounded-2xl hover:scale-105 transition duration-500">
         </div>
 
         <!-- Judul -->
@@ -30,32 +30,18 @@
             <p class="text-xs text-zinc-400">Advanced Li-Ion 16S Battery Calculator</p>
         </div>
 
-        <!-- Pilih Tipe Baterai (A, B, dan C Paralel) -->
+        <!-- Pilih Opsi Baterai (2 Opsi: Baterai A/B dan Baterai C Paralel) -->
         <div class="mb-5">
             <label class="block text-xs font-semibold text-zinc-400 mb-2">
                 <i class="fa-solid fa-battery-three-quarters mr-1 text-red-500"></i> Pilih Opsi Baterai (60V)
             </label>
             <div class="space-y-2">
-                <!-- Opsi Baterai A -->
-                <div onclick="selectBattery('A')" id="card-A" class="cursor-pointer border-2 border-red-600 bg-red-950/30 rounded-xl p-3 transition flex items-center justify-between">
+                <!-- Opsi Baterai A / B -->
+                <div onclick="selectBattery('AB')" id="card-AB" class="cursor-pointer border-2 border-red-600 bg-red-950/30 rounded-xl p-3 transition flex items-center justify-between">
                     <div class="flex items-center space-x-3">
-                        <input type="radio" name="batteryType" id="radio-A" checked class="text-red-600 focus:ring-red-500 bg-zinc-800 border-zinc-700">
+                        <input type="radio" name="batteryType" id="radio-AB" checked class="text-red-600 focus:ring-red-500 bg-zinc-800 border-zinc-700">
                         <div>
-                            <p class="text-sm font-bold text-zinc-100">Baterai A</p>
-                            <p class="text-[11px] text-zinc-400">60V 24Ah (1,421 Wh)</p>
-                        </div>
-                    </div>
-                    <div class="text-right text-[11px] text-zinc-400">
-                        <p>Jarak: ~70 km</p>
-                    </div>
-                </div>
-
-                <!-- Opsi Baterai B -->
-                <div onclick="selectBattery('B')" id="card-B" class="cursor-pointer border-2 border-zinc-800 bg-zinc-800/40 rounded-xl p-3 transition flex items-center justify-between">
-                    <div class="flex items-center space-x-3">
-                        <input type="radio" name="batteryType" id="radio-B" class="text-red-600 focus:ring-red-500 bg-zinc-800 border-zinc-700">
-                        <div>
-                            <p class="text-sm font-bold text-zinc-100">Baterai B</p>
+                            <p class="text-sm font-bold text-zinc-100">Baterai A / B</p>
                             <p class="text-[11px] text-zinc-400">60V 24Ah (1,421 Wh)</p>
                         </div>
                     </div>
@@ -86,7 +72,7 @@
                 <div class="flex items-baseline space-x-1">
                     <span id="display-percent" class="text-3xl font-extrabold text-red-500">39%</span>
                 </div>
-                <p id="display-status-text" class="text-xs text-zinc-400 mt-0.5">Baterai Sedang - Baterai A 24Ah</p>
+                <p id="display-status-text" class="text-xs text-zinc-400 mt-0.5">Baterai Sedang - Baterai A / B (24Ah)</p>
                 <!-- Progress Bar -->
                 <div class="w-36 bg-zinc-700 h-2 rounded-full mt-2 overflow-hidden">
                     <div id="progress-bar" class="bg-red-600 h-full rounded-full transition-all duration-300" style="width: 39%;"></div>
@@ -95,7 +81,7 @@
             <div class="text-right">
                 <i id="battery-icon" class="fa-solid fa-battery-quarter text-red-500 text-2xl mb-1"></i>
                 <p class="text-sm font-bold text-zinc-100">Ofero Stareer</p>
-                <p id="display-badge-sub" class="text-[10px] text-zinc-400">Baterai A 24Ah</p>
+                <p id="display-badge-sub" class="text-[10px] text-zinc-400">Baterai A / B (24Ah)</p>
             </div>
         </div>
 
@@ -163,11 +149,10 @@
 
     <!-- JavaScript Logika Kalkulator -->
     <script>
-        let currentType = 'A';
+        let currentType = 'AB';
 
         const batteryData = {
-            'A': { name: 'Baterai A', sub: '24Ah', maxDist: 70, voltage: 59.2, chargerVoltage: 67.2, ah: 24, wh: 1420.8 },
-            'B': { name: 'Baterai B', sub: '24Ah', maxDist: 70, voltage: 59.2, chargerVoltage: 67.2, ah: 24, wh: 1420.8 },
+            'AB': { name: 'Baterai A / B', sub: '24Ah', maxDist: 70, voltage: 59.2, chargerVoltage: 67.2, ah: 24, wh: 1420.8 },
             'C': { name: 'Baterai C (Paralel)', sub: '24Ah + 24Ah (48Ah)', maxDist: 140, voltage: 59.2, chargerVoltage: 67.2, ah: 48, wh: 2841.6 }
         };
 
@@ -194,11 +179,10 @@
 
         function selectBattery(type) {
             currentType = type;
-            document.getElementById('radio-A').checked = (type === 'A');
-            document.getElementById('radio-B').checked = (type === 'B');
+            document.getElementById('radio-AB').checked = (type === 'AB');
             document.getElementById('radio-C').checked = (type === 'C');
 
-            ['A', 'B', 'C'].forEach(t => {
+            ['AB', 'C'].forEach(t => {
                 let card = document.getElementById('card-' + t);
                 if (t === type) {
                     card.className = "cursor-pointer border-2 border-red-600 bg-red-950/30 rounded-xl p-3 transition flex items-center justify-between";
@@ -219,7 +203,7 @@
             
             const activeData = batteryData[currentType];
             document.getElementById('display-status-text').innerText = `Baterai Sedang - ${activeData.name} (${activeData.sub})`;
-            document.getElementById('display-badge-sub').innerText = `${activeData.name} ${activeData.sub}`;
+            document.getElementById('display-badge-sub').innerText = `${activeData.name}`;
 
             let iconClass = "fa-solid fa-battery-full text-emerald-500 text-2xl mb-1";
             if (percent <= 15) iconClass = "fa-solid fa-battery-empty text-red-500 text-2xl mb-1";
