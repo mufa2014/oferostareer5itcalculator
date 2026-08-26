@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Baterai Li-ion 60V 24Ah</title>
+    <style>
+        :root {
+            --primary-color: #800000; /* Maroon */
+            --bg-color: #f8f9fa; /* Abu-abu terang */
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --border-color: #ced4da;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.25;
+        }
+
+        .calculator-container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        h2 {
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 6px;
+            font-size: 14px;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        .specs-box {
+            background-color: #f1f3f5;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 13px;
+        }
+
+        .specs-box p {
+            margin: 4px 0;
+        }
+
+        .result-box {
+            background-color: #fff5f5;
+            border-left: 4px solid var(--primary-color);
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 20px;
+        }
+
+        .result-box h3 {
+            margin-top: 0;
+            color: var(--primary-color);
+            font-size: 16px;
+        }
+
+        .result-item {
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="calculator-container">
+    <h2>Kalkulator Baterai Li-ion 60V</h2>
+    
+    <div class="specs-box">
+        <p><strong>Konfigurasi:</strong> 16S Li-ion</p>
+        <p><strong>Kapasitas:</strong> 24 Ah (Total Energi: ~1,420 Wh)</p>
+        <p><strong>Tegangan Charger:</strong> 67.2 V</p>
+    </div>
+
+    <div class="form-group">
+        <label for="chargerCurrent">Arus Charger (Ampere):</label>
+        <select id="chargerCurrent" onchange="calculate()">
+            <option value="2">2 A (Standar)</option>
+            <option value="3" selected>3 A</option>
+            <option value="5">5 A (Fast Charging)</option>
+            <option value="10">10 A</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label for="startSoc">Persentase Baterai Saat Ini:</label>
+        <select id="startSoc" onchange="calculate()">
+            <option value="0">0% (Habis Total)</option>
+            <option value="20" selected>20% (Aman/Sisa)</option>
+            <option value="40">40%</option>
+            <option value="60">60%</option>
+            <option value="80">80%</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label for="targetSoc">Target Persentase Pengisian:</label>
+        <select id="targetSoc" onchange="calculate()">
+            <option value="80">80% (Kesehatan Baterai Optimal)</option>
+            <option value="100" selected>100% (Penuh)</option>
+        </select>
+    </div>
+
+    <div class="result-box">
+        <h3>Hasil Estimasi:</h3>
+        <div class="result-item" id="resTime">Estimasi Waktu Cas: -</div>
+        <div class="result-item" id="resEnergy">Energi yang Diisi: -</div>
+        <div class="result-item" id="resRange">Estimasi Jarak Tempuh: -</div>
+    </div>
+</div>
+
+<script>
+function calculate() {
+    const capacityAh = 24;
+    const nominalVoltage = 59.2;
+    const efficiency = 0.85; // Faktor efisiensi charger
+
+    const current = parseFloat(document.getElementById('chargerCurrent').value);
+    const startSoc = parseInt(document.getElementById('startSoc').value);
+    const targetSoc = parseInt(document.getElementById('targetSoc').value);
+
+    if (targetSoc <= startSoc) {
+        document.getElementById('resTime').innerText = "Target harus lebih besar dari posisi awal!";
+        document.getElementById('resEnergy').innerText = "";
+        document.getElementById('resRange').innerText = "";
+        return;
+    }
+
+    const socNeeded = targetSoc - startSoc;
+    const ahNeeded = (capacityAh * socNeeded) / 100;
+    
+    // Waktu pengisian dalam jam (dengan memperhitungkan efisiensi)
+    const hoursNeeded = (ahNeeded / current) / efficiency;
+    const totalMinutes = Math.round(hoursNeeded * 60);
+    const hrs = Math.floor(totalMinutes / 60);
+    const mins = totalMinutes % 60;
+
+    const energyWh = Math.round(ahNeeded * nominalVoltage);
+    
+    // Estimasi jarak berdasarkan total kapasitas penuh (asumsi 20 Wh per km untuk 60V)
+    const maxRange = 70; // km
+    const estimatedRange = Math.round((targetSoc / 100) * maxRange);
+
+    let timeString = hrs > 0 ? `${hrs} jam ${mins} menit` : `${mins} menit`;
+
+    document.getElementById('resTime').innerText = `⏱️ Waktu Pengecasan: ${timeString}`;
+    document.getElementById('resEnergy').innerText = `⚡ Energi Masuk: ~${energyWh} Wh (${ahNeeded.toFixed(1)} Ah)`;
+    document.getElementById('resRange').innerText = `🛣️ Potensi Jarak Tempuh: Hingga ± ${estimatedRange} km (pada ${targetSoc}%)`;
+}
+
+// Jalankan kalkulasi saat halaman dimuat
+calculate();
+</script>
+
+</body>
+</html>
